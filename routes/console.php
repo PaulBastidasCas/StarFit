@@ -1,8 +1,23 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+declare(strict_types=1);
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+use App\Services\AsistenciaService;
+use App\Services\MembresiaService;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::call(static function (MembresiaService $membresiaService): void {
+    $membresiaService->actualizarVencidas();
+})
+    ->name('membresias:actualizar-estados')
+    ->dailyAt('00:05')
+    ->timezone('America/Guayaquil')
+    ->withoutOverlapping();
+
+Schedule::call(static function (AsistenciaService $asistenciaService): void {
+    $asistenciaService->cerrarPendientes();
+})
+    ->name('asistencias:cerrar-pendientes')
+    ->dailyAt('00:05')
+    ->timezone('America/Guayaquil')
+    ->withoutOverlapping();
