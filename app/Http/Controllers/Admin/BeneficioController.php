@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\PostgresErrorMapper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBeneficioRequest;
 use App\Http\Requests\Admin\UpdateBeneficioRequest;
@@ -80,27 +81,8 @@ class BeneficioController extends Controller
             ->with('exito', 'Beneficio actualizado correctamente.');
     }
 
-    public function destroy(Beneficio $beneficio): RedirectResponse
-    {
-        try {
-            Transaccion::run((int) Auth::id(), static function () use ($beneficio): void {
-                $beneficio->planes()->detach();
-                $beneficio->delete();
-            });
-        } catch (DomainException|QueryException $e) {
-            return back()->withErrors(['beneficio' => $this->extraerMensajeNegocio($e)]);
-        }
-
-        return redirect()->route('admin.beneficios.index')
-            ->with('exito', 'Beneficio eliminado correctamente.');
-    }
-
     private function extraerMensajeNegocio(DomainException|QueryException $e): string
     {
-        if ($e instanceof QueryException && preg_match('/ERROR:\s*(.+?)(?:\n|CONTEXT:|$)/u', $e->getMessage(), $m)) {
-            return trim($m[1]);
-        }
-
-        return $e->getMessage();
+        return PostgresErrorMapper::mensaje($e);
     }
 }

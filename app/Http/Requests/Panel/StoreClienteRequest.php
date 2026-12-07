@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Panel;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class StoreClienteRequest extends FormRequest
 {
@@ -28,10 +27,8 @@ class StoreClienteRequest extends FormRequest
             'nombres'                     => ['required', 'string', 'max:80'],
             'apellidos'                   => ['required', 'string', 'max:80'],
             'fecha_nacimiento'            => ['required', 'date', 'after:1900-01-01', 'before_or_equal:today'],
-            'fecha_nacimiento_verificada' => ['nullable', 'boolean'],
             'telefono'                    => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 ()-]{6,19}$/'],
             'correo'                      => ['required', 'email:rfc', 'max:150', 'unique:usuarios,email', 'unique:clientes,correo'],
-            'password'                    => ['nullable', 'confirmed', Password::min(8)],
         ];
     }
 

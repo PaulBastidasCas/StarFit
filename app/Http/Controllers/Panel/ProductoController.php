@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Panel;
 
+use App\Support\PostgresErrorMapper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ImagenRequest;
 use App\Http\Requests\Panel\AjustarStockRequest;
@@ -19,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Throwable;
 
 class ProductoController extends Controller
 {
@@ -121,24 +123,33 @@ class ProductoController extends Controller
 
     public function actualizarFoto(ImagenRequest $request, Producto $producto, ImagenService $imagenes): RedirectResponse
     {
-        $imagenes->reemplazar($producto, $request->file('imagen'), (int) Auth::id());
+        try {
+            $imagenes->reemplazar($producto, $request->file('imagen'), (int) Auth::id());
+        } catch (Throwable $e) {
+            // RNF-DIS-04: si Cloudinary no responde, se informa y el registro conserva su imagen anterior.
+            report($e);
+
+            return back()->withErrors([
+                'imagen' => 'No se pudo subir la imagen en este momento. El registro conserva su imagen anterior; inténtalo más tarde.',
+            ]);
+        }
 
         return back()->with('exito', 'Foto del producto actualizada.');
     }
 
     public function quitarFoto(Producto $producto, ImagenService $imagenes): RedirectResponse
     {
-        $imagenes->quitar($producto, (int) Auth::id());
+        try {
+            $imagenes->quitar($producto, (int) Auth::id());
+        } catch (Throwable $e) {
+            return back()->withErrors(['imagen' => PostgresErrorMapper::mensaje($e)]);
+        }
 
         return back()->with('exito', 'Foto del producto eliminada.');
     }
 
     private function extraerMensajeNegocio(DomainException|QueryException $e): string
     {
-        if ($e instanceof QueryException && preg_match('/ERROR:\s*(.+?)(?:\n|CONTEXT:|$)/u', $e->getMessage(), $m)) {
-            return trim($m[1]);
-        }
-
-        return $e->getMessage();
+        return PostgresErrorMapper::mensaje($e);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Panel;
 
+use App\Support\PostgresErrorMapper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\RegistrarEntradaRequest;
 use App\Models\Asistencia;
@@ -24,9 +25,10 @@ class AsistenciaController extends Controller
     public function hoy(Request $request): View
     {
         $busqueda = trim((string) $request->query('q', ''));
+        $hoy = now('America/Guayaquil')->toDateString();   // misma fecha local que usa la base (fn_hoy)
 
         $asistencias = Asistencia::with(['cliente.usuario', 'cliente.membresiaActiva.plan', 'registradoPor'])
-            ->whereDate('entrada_en', today())
+            ->where('fecha', $hoy)
             ->when($busqueda !== '', function ($query) use ($busqueda): void {
                 $query->whereHas('cliente', function ($q) use ($busqueda): void {
                     $q->where('nombres', 'ilike', "%{$busqueda}%")
@@ -39,7 +41,7 @@ class AsistenciaController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $enSala = Asistencia::whereDate('entrada_en', today())
+        $enSala = Asistencia::where('fecha', $hoy)
             ->whereNull('salida_en')
             ->count();
 
@@ -83,10 +85,6 @@ class AsistenciaController extends Controller
 
     private function extraerMensajeNegocio(DomainException|QueryException $e): string
     {
-        if ($e instanceof QueryException && preg_match('/ERROR:\s*(.+?)(?:\n|CONTEXT:|$)/u', $e->getMessage(), $m)) {
-            return trim($m[1]);
-        }
-
-        return $e->getMessage();
+        return PostgresErrorMapper::mensaje($e);
     }
 }

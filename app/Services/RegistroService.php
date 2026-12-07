@@ -20,13 +20,14 @@ final class RegistroService
      *     password: string
      * }  $datos
      */
-    public function autorregistrar(array $datos): object
+    public function autorregistrar(array $datos): int
     {
         $passwordHash = Hash::make($datos['password']);
 
-        return Transaccion::run(null, static function () use ($datos, $passwordHash): object {
-            return DB::selectOne(
-                'SELECT * FROM starfit.fn_autorregistro_cliente(?, ?, ?::date, ?, ?, ?)',
+        // La función devuelve el id del CLIENTE creado (no el del usuario).
+        return Transaccion::run(null, static function () use ($datos, $passwordHash): int {
+            return (int) DB::selectOne(
+                'SELECT starfit.fn_autorregistro_cliente(?, ?, ?::date, ?, ?, ?) AS cliente_id',
                 [
                     $datos['nombres'],
                     $datos['apellidos'],
@@ -35,7 +36,7 @@ final class RegistroService
                     $datos['email'],
                     $passwordHash,
                 ]
-            );
+            )->cliente_id;
         });
     }
 }

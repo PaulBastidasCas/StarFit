@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Panel;
 
+use App\Support\PostgresErrorMapper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\StoreRutinaRequest;
 use App\Http\Requests\Panel\UpdateRutinaRequest;
@@ -11,6 +12,7 @@ use App\Models\Cliente;
 use App\Models\DetalleRutina;
 use App\Models\Rutina;
 use App\Support\Transaccion;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -73,7 +75,7 @@ class RutinaController extends Controller
                         'orden'        => $orden + 1,
                         'ejercicio'    => $detalle['ejercicio'],
                         'series'       => (int) $detalle['series'],
-                        'repeticiones' => $detalle['repeticiones'],
+                        'repeticiones' => (int) $detalle['repeticiones'],
                     ]);
                 }
 
@@ -126,7 +128,7 @@ class RutinaController extends Controller
                         'orden'        => $orden + 1,
                         'ejercicio'    => $detalle['ejercicio'],
                         'series'       => (int) $detalle['series'],
-                        'repeticiones' => $detalle['repeticiones'],
+                        'repeticiones' => (int) $detalle['repeticiones'],
                     ]);
                 }
             });
@@ -160,15 +162,14 @@ class RutinaController extends Controller
         $rutina->load(['cliente.usuario', 'entrenador', 'detalles']);
         $detallesPorDia = $rutina->detalles->groupBy('dia_semana');
 
-        return response()->view('panel.rutinas.pdf', compact('rutina', 'detallesPorDia'));
+        // RF-09: exportar la rutina a PDF (barryvdh/laravel-dompdf).
+        return Pdf::loadView('panel.rutinas.pdf', compact('rutina', 'detallesPorDia'))
+            ->setPaper('a4')
+            ->stream("rutina-{$rutina->id}.pdf");
     }
 
     private function extraerMensajeNegocio(DomainException|QueryException $e): string
     {
-        if ($e instanceof QueryException && preg_match('/ERROR:\s*(.+?)(?:\n|CONTEXT:|$)/u', $e->getMessage(), $m)) {
-            return trim($m[1]);
-        }
-
-        return $e->getMessage();
+        return PostgresErrorMapper::mensaje($e);
     }
 }

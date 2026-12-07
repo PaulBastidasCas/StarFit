@@ -532,6 +532,63 @@ SELECT pg_temp.ok(fn_cerrar_asistencias_pendientes() = 1 AND fn_cerrar_asistenci
 SELECT pg_temp.ok((SELECT count(*) FROM asistencias WHERE fecha = fn_hoy() AND salida_en IS NULL) = 2,
                   'v2.4 el cierre automático no toca los ingresos de hoy');
 
+-- v2.5 · Imágenes en Cloudinary ----------------------------------------------------------------
+\set img1 'https://res.cloudinary.com/starfit/image/upload/v1733500000/starfit/productos/proteina-1.webp'
+\set img2 'https://res.cloudinary.com/starfit/image/upload/v1733500100/starfit/productos/proteina-2.webp'
+UPDATE productos SET imagen_public_id = 'starfit/productos/proteina-1', imagen_url = :'img1' WHERE id = 1;
+SELECT pg_temp.ok((SELECT imagen_url = :'img1' FROM vw_productos_stock WHERE producto_id = 1), 'v2.5 foto del producto guardada y visible en el inventario');
+SELECT pg_temp.ok((SELECT count(*) FROM imagenes_por_eliminar) = 0, 'v2.5 la primera foto no encola nada');
+SELECT pg_temp.espera_error($$UPDATE productos SET imagen_public_id = 'starfit/productos/sin-url' WHERE id = 1$$, '23514',
+                            'v2.5 identificador y URL van siempre juntos');
+SELECT pg_temp.espera_error($$UPDATE productos SET imagen_public_id = 'starfit/productos/x', imagen_url = 'http://otro-sitio.com/x.jpg' WHERE id = 1$$,
+                            '23514', 'v2.5 solo se aceptan URL https de Cloudinary');
+SELECT pg_temp.espera_error($$UPDATE productos SET imagen_public_id = 'starfit/planes/x',
+                              imagen_url = 'https://res.cloudinary.com/starfit/image/upload/v1/starfit/planes/x.jpg' WHERE id = 1$$,
+                            '23514', 'v2.5 la foto de un producto debe estar en la carpeta starfit/productos');
+SELECT pg_temp.espera_error($$UPDATE productos SET imagen_public_id = 'starfit/productos/otra',
+                              imagen_url = 'https://res.cloudinary.com/starfit/image/upload/v1/starfit/productos/distinta.jpg' WHERE id = 1$$,
+                            '23514', 'v2.5 la URL debe corresponder al identificador');
+-- Reemplazo: la foto anterior queda en cola para borrarla en Cloudinary.
+UPDATE productos SET imagen_public_id = 'starfit/productos/proteina-2', imagen_url = :'img2' WHERE id = 1;
+SELECT pg_temp.ok((SELECT count(*) = 1 AND min(public_id) = 'starfit/productos/proteina-1' AND min(tabla) = 'productos'
+                     FROM imagenes_por_eliminar WHERE eliminada_en IS NULL), 'v2.5 al reemplazar, la foto anterior se encola para borrar');
+UPDATE productos SET nombre = nombre || ' ' WHERE id = 1;
+UPDATE productos SET nombre = btrim(nombre) WHERE id = 1;
+SELECT pg_temp.ok((SELECT count(*) FROM imagenes_por_eliminar) = 1, 'v2.5 editar otros datos no encola la foto');
+SELECT pg_temp.ok((SELECT count(*) FROM auditoria WHERE tabla = 'productos' AND registro_id = '1'
+                          AND datos_antes ->> 'imagen_public_id' = 'starfit/productos/proteina-1'
+                          AND datos_despues ->> 'imagen_public_id' = 'starfit/productos/proteina-2') = 1,
+                  'v2.5 el cambio de foto queda en la auditoría');
+SELECT pg_temp.espera_error($$UPDATE productos SET imagen_public_id = 'starfit/productos/proteina-2', imagen_url = 'https://res.cloudinary.com/starfit/image/upload/v1/starfit/productos/proteina-2.webp'
+                              WHERE id = (SELECT max(id) FROM productos WHERE id <> 1)$$,
+                            '23505', 'v2.5 dos productos no comparten la misma imagen');
+-- Quitar la foto también encola la anterior.
+UPDATE productos SET imagen_public_id = NULL, imagen_url = NULL WHERE id = 1;
+SELECT pg_temp.ok((SELECT count(*) FROM imagenes_por_eliminar WHERE eliminada_en IS NULL) = 2, 'v2.5 al quitar la foto también se encola');
+-- El comando imagenes:limpiar marca el resultado; la app no puede encolar ni borrar de la cola.
+UPDATE imagenes_por_eliminar SET eliminada_en = now(), intentos = intentos + 1 WHERE public_id = 'starfit/productos/proteina-1';
+SELECT pg_temp.ok((SELECT count(*) FROM imagenes_por_eliminar WHERE eliminada_en IS NULL) = 1, 'v2.5 la limpieza marca las imágenes ya borradas');
+SELECT pg_temp.espera_error($$INSERT INTO imagenes_por_eliminar (public_id, tabla, registro_id) VALUES ('starfit/planes/x', 'planes', 1)$$,
+                            '42501', 'v2.5 la app no encola imágenes a mano');
+SELECT pg_temp.espera_error($$UPDATE imagenes_por_eliminar SET public_id = 'otra'$$, '42501', 'v2.5 la app no cambia qué imagen se borra');
+SELECT pg_temp.espera_error($$DELETE FROM imagenes_por_eliminar$$, '42501', 'v2.5 la cola no se borra');
+SELECT pg_temp.espera_error($$UPDATE productos SET stock = 999 WHERE id = 1$$, '42501', 'v2.5 el permiso de foto no abre el stock');
+-- Planes y promociones (página pública)
+UPDATE planes SET imagen_public_id = 'starfit/planes/mensual',
+                  imagen_url = 'https://res.cloudinary.com/starfit/image/upload/v1/starfit/planes/mensual.jpg' WHERE nombre = 'Mensual';
+SELECT pg_temp.ok((SELECT imagen_url LIKE '%/starfit/planes/mensual.jpg' FROM vw_planes_publicos WHERE nombre = 'Mensual'),
+                  'v2.5 la página pública muestra la imagen del plan');
+UPDATE promociones SET imagen_public_id = 'starfit/promociones/navidad',
+                       imagen_url = 'https://res.cloudinary.com/starfit/image/upload/v1/starfit/promociones/navidad.png' WHERE titulo = 'Navidad';
+SELECT pg_temp.ok((SELECT imagen_public_id = 'starfit/promociones/navidad' FROM vw_promociones_vigentes WHERE titulo = 'Navidad'),
+                  'v2.5 la promoción vigente muestra su imagen');
+SELECT pg_temp.espera_error($$UPDATE promociones SET imagen_public_id = 'starfit/productos/navidad',
+                              imagen_url = 'https://res.cloudinary.com/starfit/image/upload/v1/starfit/productos/navidad.png' WHERE titulo = 'Navidad'$$,
+                            '23514', 'v2.5 la imagen de una promoción debe estar en su carpeta');
+UPDATE planes SET imagen_public_id = NULL, imagen_url = NULL WHERE nombre = 'Mensual';
+SELECT pg_temp.ok((SELECT count(*) FROM imagenes_por_eliminar WHERE tabla = 'planes' AND public_id = 'starfit/planes/mensual') = 1,
+                  'v2.5 quitar la imagen de un plan la encola para borrar');
+
 -- Acceso desde la API de Supabase ------------------------------------------------------
 RESET ROLE;
 SET LOCAL ROLE anon;

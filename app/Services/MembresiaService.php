@@ -27,9 +27,11 @@ final class MembresiaService
             $referencia,
             $observacion
         ): int {
+            // El 7.º parámetro de la función es el CONCEPTO del pago; con NULL la base pone
+            // «Nueva membresía» o «Renovación». La observación no tiene columna propia.
             $row = DB::selectOne(
-                'SELECT starfit.fn_asignar_membresia(?, ?, ?, ?, ?::numeric, ?, ?) AS id',
-                [$clienteId, $planId, $usuarioId, $metodoPago, $montoPagado, $referencia, $observacion]
+                'SELECT starfit.fn_asignar_membresia(?, ?, ?, ?, ?::numeric, ?) AS id',
+                [$clienteId, $planId, $usuarioId, $metodoPago, $montoPagado, $referencia]
             );
 
             return (int) $row->id;
@@ -52,9 +54,10 @@ final class MembresiaService
             $referencia,
             $observacion
         ): int {
+            // El 6.º parámetro es el CONCEPTO (por defecto «Abono»); pasar NULL viola NOT NULL.
             $row = DB::selectOne(
-                'SELECT starfit.fn_registrar_pago(?, ?, ?::numeric, ?, ?, ?) AS id',
-                [$membresiaId, $usuarioId, $monto, $metodoPago, $referencia, $observacion]
+                'SELECT starfit.fn_registrar_pago(?, ?, ?::numeric, ?, ?) AS id',
+                [$membresiaId, $usuarioId, $monto, $metodoPago, $referencia]
             );
 
             return (int) $row->id;

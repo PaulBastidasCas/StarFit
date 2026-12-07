@@ -30,8 +30,8 @@ class StoreVentaRequest extends FormRequest
     {
         return [
             'cliente_id'          => ['nullable', 'integer', 'exists:clientes,id'],
-            'metodo_pago'         => ['required', 'string', 'in:efectivo,transferencia,tarjeta,deposito'],
-            'referencia'          => ['nullable', 'string', 'max:100'],
+            'metodo_pago'         => ['required', 'string', 'in:efectivo,transferencia'],
+            'referencia'          => ['nullable', 'required_if:metodo_pago,transferencia', 'string', 'max:100'],
             'observacion'         => ['nullable', 'string', 'max:255'],
             'items'               => ['required', 'array', 'min:1'],
             'items.*.producto_id' => ['required', 'integer', 'distinct', 'exists:productos,id'],

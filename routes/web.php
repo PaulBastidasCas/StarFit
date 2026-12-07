@@ -153,11 +153,13 @@ Route::prefix('admin')
         Route::delete('/planes/{plan}/imagen', [PlanController::class, 'quitarImagen'])
             ->name('planes.imagen.quitar');
 
-        Route::resource('beneficios', BeneficioController::class)->except(['show']);
+        // Sin «destroy»: la base no permite borrar beneficios ni promociones (historial y auditoría).
+        // Una promoción se retira desactivándola o con su fecha de fin (RF-FID-03.4).
+        Route::resource('beneficios', BeneficioController::class)->except(['show', 'destroy']);
 
         Route::resource('promociones', PromocionController::class)
             ->parameters(['promociones' => 'promocion'])
-            ->except(['show']);
+            ->except(['show', 'destroy']);
         Route::post('/promociones/{promocion}/imagen', [PromocionController::class, 'actualizarImagen'])
             ->name('promociones.imagen.actualizar');
         Route::delete('/promociones/{promocion}/imagen', [PromocionController::class, 'quitarImagen'])

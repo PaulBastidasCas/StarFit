@@ -15,7 +15,7 @@ class RegistrarEntradaRequest extends FormRequest
     {
         return [
             'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
-            'area'       => ['nullable', 'string', 'max:30'],
+            'area'       => ['nullable', 'string', 'in:general,zonas_humedas'],
         ];
     }
 }

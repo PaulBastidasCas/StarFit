@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Panel;
 
+use App\Support\PostgresErrorMapper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\StoreTramiteFechaRequest;
 use App\Models\SolicitudFechaNacimiento;
@@ -57,8 +58,8 @@ class TramiteFechaController extends Controller
     public function aplicar(Request $request, SolicitudFechaNacimiento $solicitud): RedirectResponse
     {
         $datos = $request->validate([
-            'metodo_pago' => ['nullable', 'string', 'max:30'],
-            'referencia'  => ['nullable', 'string', 'max:100'],
+            'metodo_pago' => ['nullable', 'string', 'in:efectivo,transferencia'],
+            'referencia'  => ['nullable', 'required_if:metodo_pago,transferencia', 'string', 'max:100'],
         ]);
 
         try {
@@ -78,10 +79,6 @@ class TramiteFechaController extends Controller
 
     private function extraerMensajeNegocio(DomainException|QueryException $e): string
     {
-        if ($e instanceof QueryException && preg_match('/ERROR:\s*(.+?)(?:\n|CONTEXT:|$)/u', $e->getMessage(), $m)) {
-            return trim($m[1]);
-        }
-
-        return $e->getMessage();
+        return PostgresErrorMapper::mensaje($e);
     }
 }

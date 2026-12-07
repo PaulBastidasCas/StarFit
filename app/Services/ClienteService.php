@@ -14,7 +14,8 @@ final class ClienteService
     public function buscar(string $termino, int $limite = 20): array
     {
         return DB::select(
-            'SELECT * FROM starfit.fn_buscar_clientes(?, ?)',
+            // Firma: fn_buscar_clientes(texto, semaforo, limite, offset)
+            'SELECT * FROM starfit.fn_buscar_clientes(?, NULL, ?, 0)',
             [trim($termino), $limite]
         );
     }
