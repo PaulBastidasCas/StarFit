@@ -33,18 +33,16 @@ final class VentaService
             $usuarioId,
             $payload,
             $metodoPago,
-            $referencia,
-            $observacion
+            $referencia
         ): int {
             $row = DB::selectOne(
-                'SELECT starfit.fn_registrar_venta(?, ?, ?::jsonb, ?, ?, ?) AS id',
+                'SELECT starfit.fn_registrar_venta(?, ?, ?::jsonb, ?, ?) AS id',
                 [
-                    $clienteId,
                     $usuarioId,
-                    json_encode($payload, JSON_THROW_ON_ERROR),
                     $metodoPago,
+                    json_encode($payload, JSON_THROW_ON_ERROR),
+                    $clienteId,
                     $referencia,
-                    $observacion,
                 ]
             );
 

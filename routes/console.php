@@ -21,3 +21,5 @@ Schedule::call(static function (AsistenciaService $asistenciaService): void {
     ->dailyAt('00:05')
     ->timezone('America/Guayaquil')
     ->withoutOverlapping();
+
+Schedule::command('imagenes:limpiar')->hourly()->withoutOverlapping();

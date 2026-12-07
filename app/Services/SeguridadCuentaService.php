@@ -24,7 +24,7 @@ final class SeguridadCuentaService
         $emailNorm = $this->normalizarEmail($email);
 
         $existe = Usuario::whereRaw('LOWER(email) = ?', [$emailNorm])->exists()
-            || Cliente::whereRaw('LOWER(email) = ?', [$emailNorm])->exists();
+            || Cliente::whereRaw('LOWER(correo) = ?', [$emailNorm])->exists();
 
         if ($existe) {
             throw ValidationException::withMessages([
@@ -107,7 +107,7 @@ final class SeguridadCuentaService
             ->first();
 
         if ($usuario === null) {
-            return; 
+            return;
         }
 
         $codigo = $this->generarYGuardarCodigo('recuperacion', $emailNorm);
@@ -138,7 +138,7 @@ final class SeguridadCuentaService
         }
 
         Transaccion::run((int) $usuario->id, static function () use ($usuario, $nuevaPassword): void {
-            $usuario->password = $nuevaPassword; 
+            $usuario->password = $nuevaPassword;
             $usuario->save();
         });
 
@@ -152,7 +152,7 @@ final class SeguridadCuentaService
         $keyAviso = $this->keyAvisoBloqueoEnviado($emailNorm);
 
         if (Cache::has($keyAviso)) {
-            return; 
+            return;
         }
 
         $usuario = Usuario::whereRaw('LOWER(email) = ?', [$emailNorm])

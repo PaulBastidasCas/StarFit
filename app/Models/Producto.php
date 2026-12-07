@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TieneImagen;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Producto extends Model
 {
+    use TieneImagen;
+
     protected $table = 'productos';
 
     protected $fillable = ['nombre', 'precio', 'stock', 'stock_minimo', 'activo'];
@@ -14,10 +17,10 @@ class Producto extends Model
     protected function casts(): array
     {
         return [
-            'precio' => 'decimal:2',
-            'stock' => 'integer',
+            'precio'       => 'decimal:2',
+            'stock'        => 'integer',
             'stock_minimo' => 'integer',
-            'activo' => 'boolean',
+            'activo'       => 'boolean',
         ];
     }
 

@@ -28,8 +28,8 @@ final class MembresiaService
             $observacion
         ): int {
             $row = DB::selectOne(
-                'SELECT starfit.fn_asignar_membresia(?, ?, ?, ?::numeric, ?, ?, ?) AS id',
-                [$clienteId, $planId, $usuarioId, $montoPagado, $metodoPago, $referencia, $observacion]
+                'SELECT starfit.fn_asignar_membresia(?, ?, ?, ?, ?::numeric, ?, ?) AS id',
+                [$clienteId, $planId, $usuarioId, $metodoPago, $montoPagado, $referencia, $observacion]
             );
 
             return (int) $row->id;
@@ -73,8 +73,8 @@ final class MembresiaService
         int $membresiaId,
         int $planNuevoId,
         int $usuarioId,
-        string $montoPagado,
-        string $metodoPago,
+        ?string $montoPagado = null,
+        string $metodoPago = 'efectivo',
         ?string $referencia = null,
         ?string $observacion = null
     ): int {
@@ -82,14 +82,12 @@ final class MembresiaService
             $membresiaId,
             $planNuevoId,
             $usuarioId,
-            $montoPagado,
             $metodoPago,
-            $referencia,
-            $observacion
+            $referencia
         ): int {
             $row = DB::selectOne(
-                'SELECT starfit.fn_mejorar_membresia(?, ?, ?, ?::numeric, ?, ?, ?) AS id',
-                [$membresiaId, $planNuevoId, $usuarioId, $montoPagado, $metodoPago, $referencia, $observacion]
+                'SELECT starfit.fn_mejorar_membresia(?, ?, ?, ?, ?) AS id',
+                [$membresiaId, $planNuevoId, $usuarioId, $metodoPago, $referencia]
             );
 
             return (int) $row->id;

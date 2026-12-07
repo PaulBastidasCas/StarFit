@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TieneImagen;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Plan extends Model
 {
+    use TieneImagen;
+
     protected $table = 'planes';
 
     protected $fillable = ['nombre', 'duracion_dias', 'precio', 'descripcion', 'activo'];

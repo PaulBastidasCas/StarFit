@@ -21,7 +21,7 @@ final class CajaService
         );
 
         $movimientos = DB::select(
-            'SELECT * FROM starfit.vw_movimientos_caja WHERE fecha = ?::date ORDER BY creado_en ASC, id ASC',
+            'SELECT * FROM starfit.vw_movimientos_caja WHERE fecha = ?::date ORDER BY fecha_hora ASC, id_origen ASC',
             [$fechaCorte]
         );
 

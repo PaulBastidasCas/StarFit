@@ -14,8 +14,7 @@ final class RegistroService
      * @param  array{
      *     nombres: string,
      *     apellidos: string,
-     *     cedula: string,
-     *     telefono?: string|null,
+     *     telefono: string,
      *     email: string,
      *     fecha_nacimiento: string,
      *     password: string
@@ -27,14 +26,13 @@ final class RegistroService
 
         return Transaccion::run(null, static function () use ($datos, $passwordHash): object {
             return DB::selectOne(
-                'SELECT * FROM starfit.fn_autorregistro_cliente(?, ?, ?, ?, ?, ?::date, ?)',
+                'SELECT * FROM starfit.fn_autorregistro_cliente(?, ?, ?::date, ?, ?, ?)',
                 [
                     $datos['nombres'],
                     $datos['apellidos'],
-                    $datos['cedula'],
-                    $datos['telefono'] ?? null,
-                    $datos['email'],
                     $datos['fecha_nacimiento'],
+                    $datos['telefono'],
+                    $datos['email'],
                     $passwordHash,
                 ]
             );

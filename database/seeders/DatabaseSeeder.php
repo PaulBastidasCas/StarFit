@@ -2,24 +2,29 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Rol;
+use App\Models\Usuario;
+use App\Support\Transaccion;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        Transaccion::run(null, static function (): void {
+            $rolAdmin = Rol::where('nombre', 'admin')->firstOrFail();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+            Usuario::firstOrCreate(
+                ['email' => 'admin@starfit.local'],
+                [
+                    'rol_id'            => $rolAdmin->id,
+                    'nombre'            => 'Administrador StarFit',
+                    'password'          => Hash::make('Admin12345*'),
+                    'activo'            => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        });
     }
 }

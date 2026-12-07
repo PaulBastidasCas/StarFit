@@ -22,7 +22,7 @@ final class PortalService
     public function historialPagos(int $usuarioId): array
     {
         return DB::select(
-            'SELECT * FROM starfit.fn_portal_historial_pagos(?)',
+            'SELECT * FROM starfit.fn_portal_mis_pagos(?)',
             [$usuarioId]
         );
     }
@@ -52,11 +52,11 @@ final class PortalService
     /**
      * @return array<int, object>
      */
-    public function misAsistencias(int $usuarioId, int $limite = 30): array
+    public function misAsistencias(int $usuarioId): array
     {
         return DB::select(
-            'SELECT * FROM starfit.fn_portal_mis_asistencias(?, ?)',
-            [$usuarioId, $limite]
+            'SELECT * FROM starfit.fn_portal_mis_asistencias(?)',
+            [$usuarioId]
         );
     }
 }

@@ -25,6 +25,8 @@ use App\Repositories\Eloquent\EloquentPlanBeneficioRepository;
 use App\Repositories\Eloquent\EloquentPortalClienteRepository;
 use App\Repositories\Eloquent\EloquentUsuarioRepository;
 use Illuminate\Support\ServiceProvider;
+use App\Mail\Transports\BrevoTransport;
+use Illuminate\Support\Facades\Mail;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -51,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        Mail::extend('brevo', function (): BrevoTransport {
+            return new BrevoTransport((string) config('services.brevo.key'));
+        });
     }
 }
