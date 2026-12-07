@@ -13,8 +13,9 @@ final class VerificarRol
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $usuario = $request->user();
+        $rolNombre = is_object($usuario?->rol) ? $usuario->rol->nombre : $usuario?->rol;
 
-        if ($usuario === null || ! in_array($usuario->rol, $roles, true)) {
+        if ($usuario === null || ! $usuario->activo || ! in_array($rolNombre, $roles, true)) {
             abort(403, 'No tienes permisos para acceder a esta sección.');
         }
 

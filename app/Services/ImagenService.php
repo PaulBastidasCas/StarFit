@@ -100,10 +100,12 @@ class ImagenService
     {
         $eliminadas = 0;
         $fallidas = 0;
+        $procesados = [];
 
         for ($i = 0; $i < $limite; $i++) {
-            $procesado = DB::transaction(function () use (&$eliminadas, &$fallidas): bool {
+            $procesado = DB::transaction(function () use (&$eliminadas, &$fallidas, &$procesados): bool {
                 $item = ImagenPorEliminar::pendientes()
+                    ->when($procesados !== [], static fn ($q) => $q->whereNotIn('id', $procesados))
                     ->orderBy('encolada_en')
                     ->lock('FOR UPDATE SKIP LOCKED')
                     ->first();
@@ -111,6 +113,8 @@ class ImagenService
                 if (! $item) {
                     return false;
                 }
+
+                $procesados[] = $item->id;
 
                 try {
                     $this->destruirEnCloudinary($item->public_id);

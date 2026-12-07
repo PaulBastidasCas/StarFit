@@ -117,6 +117,10 @@ Route::prefix('panel')
         Route::resource('productos', ProductoController::class)->except(['show', 'destroy']);
         Route::post('/productos/{producto}/ajustar-stock', [ProductoController::class, 'ajustarStock'])
             ->name('productos.ajustar-stock');
+        Route::post('/productos/{producto}/foto', [ProductoController::class, 'actualizarFoto'])
+            ->name('productos.foto.actualizar');
+        Route::delete('/productos/{producto}/foto', [ProductoController::class, 'quitarFoto'])
+            ->name('productos.foto.quitar');
 
         Route::prefix('ventas')->name('ventas.')->controller(VentaController::class)->group(function () {
             Route::get('/', 'index')->name('index');
@@ -134,7 +138,6 @@ Route::prefix('panel')
         Route::get('/alertas/vencimientos', [AlertaController::class, 'vencimientos'])->name('alertas.vencimientos');
     });
 
-
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'rol:admin'])
@@ -145,10 +148,20 @@ Route::prefix('admin')
         Route::resource('planes', PlanController::class)
             ->parameters(['planes' => 'plan'])
             ->except(['show', 'destroy']);
+        Route::post('/planes/{plan}/imagen', [PlanController::class, 'actualizarImagen'])
+            ->name('planes.imagen.actualizar');
+        Route::delete('/planes/{plan}/imagen', [PlanController::class, 'quitarImagen'])
+            ->name('planes.imagen.quitar');
+
         Route::resource('beneficios', BeneficioController::class)->except(['show']);
+
         Route::resource('promociones', PromocionController::class)
             ->parameters(['promociones' => 'promocion'])
             ->except(['show']);
+        Route::post('/promociones/{promocion}/imagen', [PromocionController::class, 'actualizarImagen'])
+            ->name('promociones.imagen.actualizar');
+        Route::delete('/promociones/{promocion}/imagen', [PromocionController::class, 'quitarImagen'])
+            ->name('promociones.imagen.quitar');
 
         Route::get('/parametros', [ParametroController::class, 'index'])->name('parametros.index');
         Route::put('/parametros/{parametro}', [ParametroController::class, 'update'])->name('parametros.update');
@@ -162,16 +175,3 @@ Route::prefix('admin')
 
         Route::get('/informes/caja', [AdminCajaController::class, 'index'])->name('informes.caja');
     });
-
-Route::middleware(['web', 'auth', 'role:encargado,admin'])->prefix('panel')->name('panel.')->group(function () {
-    Route::post('/productos/{producto}/foto', [ProductoController::class, 'actualizarFoto'])->name('productos.foto.actualizar');
-    Route::delete('/productos/{producto}/foto', [ProductoController::class, 'quitarFoto'])->name('productos.foto.quitar');
-});
-
-Route::middleware(['web', 'auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::post('/planes/{plan}/imagen', [PlanController::class, 'actualizarImagen'])->name('planes.imagen.actualizar');
-    Route::delete('/planes/{plan}/imagen', [PlanController::class, 'quitarImagen'])->name('planes.imagen.quitar');
-
-    Route::post('/promociones/{promocion}/imagen', [PromocionController::class, 'actualizarImagen'])->name('promociones.imagen.actualizar');
-    Route::delete('/promociones/{promocion}/imagen', [PromocionController::class, 'quitarImagen'])->name('promociones.imagen.quitar');
-});
