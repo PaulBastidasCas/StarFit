@@ -1,0 +1,1 @@
+@include('errors.plantilla', ['codigo' => '419', 'titulo' => 'La página caducó', 'mensaje' => 'Pasó demasiado tiempo desde que abriste el formulario. Vuelve atrás, recarga la página y envíalo de nuevo.'])
