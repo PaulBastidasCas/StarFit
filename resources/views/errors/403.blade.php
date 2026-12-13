@@ -1,0 +1,1 @@
+@include('errors.plantilla', ['codigo' => '403', 'titulo' => 'Sin permiso', 'mensaje' => 'Tu cuenta no tiene acceso a esta sección. Si crees que es un error, pídele al administrador que revise tu rol.'])
