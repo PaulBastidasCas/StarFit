@@ -1,0 +1,69 @@
+/* Campos, etiquetas y mensajes de los formularios: fondo hierro, borde de acero y foco cromado. */
+
+@layer components {
+    .etiqueta {
+        @apply block text-xs font-semibold text-tiza-2;
+    }
+
+    .campo,
+    .campo-compacto,
+    .campo-filtro,
+    .campo-mini {
+        @apply border border-linea bg-negro/60 text-tiza placeholder:text-cemento;
+        @apply transition-colors focus:border-cromo focus:ring-2 focus:ring-cromo/20 focus:outline-none;
+        @apply disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-cemento;
+    }
+
+    /* Campo normal (una columna o en rejilla). */
+    .campo {
+        @apply mt-1 block w-full rounded-md px-3.5 py-2.5 text-sm;
+    }
+
+    /* Campo más bajo, para filas de detalle. */
+    .campo-compacto {
+        @apply w-full rounded-md px-3 py-2 text-sm;
+    }
+
+    /* Búsqueda o filtro en la cabecera de un listado. */
+    .campo-filtro {
+        @apply w-full rounded-md px-3.5 py-2 text-sm;
+    }
+
+    /* Campo pequeño dentro de una fila de tabla (abonos, trámites, revisiones). */
+    .campo-mini {
+        @apply rounded px-3 py-1.5 text-xs;
+    }
+
+    .casilla {
+        @apply h-4 w-4 rounded border-linea bg-negro accent-cromo;
+    }
+
+    .casilla-etiqueta {
+        @apply flex items-center gap-2 text-xs font-medium text-tiza-2;
+    }
+
+    .error-campo {
+        @apply mt-1 text-xs text-peligro;
+    }
+
+    .ayuda-campo {
+        @apply mt-1 text-[11px] text-cemento;
+    }
+
+    .acciones-formulario {
+        @apply flex items-center justify-end gap-3 border-t border-linea-suave pt-5;
+    }
+
+    /* Respuesta del envío de códigos (registro). */
+    .aviso-codigo {
+        @apply mt-3 rounded-md border px-3.5 py-2.5 text-xs font-semibold;
+    }
+
+    .aviso-codigo-ok {
+        @apply border-exito/30 bg-exito/10 text-exito;
+    }
+
+    .aviso-codigo-error {
+        @apply border-peligro/30 bg-peligro/10 text-peligro;
+    }
+}

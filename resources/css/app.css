@@ -1,9 +1,19 @@
+/*
+ * Punto de entrada de estilos (Vite). Aquí solo se importan las piezas:
+ *   base.css          → fuente, colores del tema y estilos generales
+ *   componentes/*.css → clases con nombre propio (campo, btn-primario, tarjeta…)
+ * Las vistas Blade usan esas clases; las utilidades de Tailwind quedan para el
+ * acomodo puntual de cada pantalla (márgenes, columnas, tamaños).
+ */
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
+@import './base.css';
+@import './componentes/formularios.css';
+@import './componentes/botones.css';
+@import './componentes/tarjetas.css';
+@import './componentes/tablas.css';
+@import './componentes/alertas.css';
+@import './componentes/navegacion.css';

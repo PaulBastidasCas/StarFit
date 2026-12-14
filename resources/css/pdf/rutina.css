@@ -1,0 +1,22 @@
+/*
+ * Estilos del PDF de rutinas (DomPDF). DomPDF no usa Vite ni Tailwind: la vista
+ * panel/rutinas/pdf.blade.php inserta este archivo dentro de su <style>.
+ * Fondo blanco para que se imprima bien; la marca va en la franja negra superior.
+ */
+@page { margin: 28px 32px; }
+body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1b1b1a; }
+.header { background: #0c0c0b; color: #ece9e2; padding: 14px 18px; border-bottom: 3px solid #a7aaaf; margin-bottom: 16px; }
+.header td { border: 0; padding: 0; vertical-align: middle; }
+.logo { height: 44px; }
+.title { font-size: 18px; font-weight: bold; margin: 0; letter-spacing: 0.5px; text-transform: uppercase; color: #ffffff; text-align: right; }
+.meta { font-size: 10px; color: #c6c2ba; margin-top: 4px; text-align: right; }
+.day { margin-top: 12px; border: 1px solid #c6c2ba; page-break-inside: avoid; }
+.day-title { background: #232321; color: #ece9e2; padding: 6px 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 10px; border-bottom: 1px solid #e4e1da; text-align: left; }
+th { background: #f2f1ee; font-size: 9px; color: #5c5a55; }
+.col-numero { width: 10%; }
+.col-ejercicio { width: 60%; }
+.col-series { width: 15%; }
+.col-reps { width: 15%; }
+.pie { margin-top: 18px; font-size: 9px; color: #8e8b84; text-align: center; }

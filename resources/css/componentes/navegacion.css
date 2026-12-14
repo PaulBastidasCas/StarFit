@@ -1,0 +1,33 @@
+/* Menú lateral del panel y menú del sitio público. */
+
+@layer components {
+    .menu-grupo {
+        @apply px-3 text-[11px] font-semibold text-cemento;
+    }
+
+    .menu-item,
+    .menu-item-activo {
+        @apply flex items-center gap-2.5 rounded-md border-l-2 px-3 py-2 text-sm transition-colors;
+    }
+
+    .menu-item {
+        @apply border-transparent font-medium text-tiza-2 hover:bg-panel-2 hover:text-tiza;
+    }
+
+    /* Pantalla actual: filo cromado a la izquierda, como una placa de disco. */
+    .menu-item-activo {
+        @apply border-cromo bg-panel-3 font-semibold text-tiza;
+    }
+
+    .menu-publico-movil-item {
+        @apply rounded-md px-3 py-2 text-tiza-2 hover:bg-panel-2 hover:text-tiza;
+    }
+
+    .nav-publico {
+        @apply text-sm font-medium text-tiza-2 transition-colors hover:text-tiza;
+    }
+
+    .nav-publico-activo {
+        @apply text-sm font-semibold text-tiza underline decoration-cromo decoration-2 underline-offset-8;
+    }
+}
