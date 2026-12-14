@@ -1,0 +1,116 @@
+/*
+ * Tema StarFit: hierro, grafito y cromo.
+ * Negro y grises de gimnasio con una textura de concreto muy suave; el único
+ * brillo es el cromo del logo, reservado para la acción principal de cada pantalla.
+ */
+
+@font-face {
+    font-family: 'Anton';
+    src: url('../fonts/anton.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/montserrat-variable.woff') format('woff');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+
+    /* Fondos: del negro del piso de caucho al grafito de las máquinas */
+    --color-negro: #0c0c0b;
+    --color-fondo: #131312;
+    --color-panel: #1b1b1a;
+    --color-panel-2: #232321;
+    --color-panel-3: #2d2d2a;
+
+    /* Bordes de acero */
+    --color-linea: #3b3a36;
+    --color-linea-suave: #292927;
+
+    /* Texto: tiza (magnesio) y cemento */
+    --color-tiza: #ece9e2;
+    --color-tiza-2: #c6c2ba;
+    --color-cemento: #8e8b84;
+
+    /* Cromo del logo */
+    --color-cromo: #d7d8da;
+    --color-cromo-oscuro: #9fa2a7;
+
+    /* Estados, apagados para no competir con el cromo */
+    --color-exito: #8cc59c;
+    --color-exito-fuerte: #2f6b45;
+    --color-peligro: #e58a7c;
+    --color-peligro-fuerte: #a9473b;
+    --color-aviso: #e3b85e;
+    --color-aviso-fuerte: #8a6420;
+    --color-agua: #8fbfd8;
+    --color-agua-fuerte: #2f6a88;
+}
+
+/* Botón y superficies cromadas, como el acabado del logo. */
+@utility bg-metal {
+    background-color: var(--color-cromo);
+    background-image: linear-gradient(180deg, #f6f6f4 0%, #d3d5d8 42%, #a7aaaf 52%, #e2e3e5 100%);
+    color: var(--color-negro);
+}
+
+/* Titulares con brillo de cromo. */
+@utility texto-metal {
+    background-image: linear-gradient(180deg, #ffffff 0%, #d9dadc 45%, #9a9da2 55%, #eceded 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@layer base {
+    :root {
+        color-scheme: dark;
+        accent-color: var(--color-cromo);
+    }
+
+    html {
+        background-color: var(--color-fondo);
+    }
+
+    body {
+        @apply bg-fondo font-sans text-tiza antialiased;
+        /* Grano de concreto: ruido SVG casi imperceptible sobre el grafito. */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    ::selection {
+        background-color: var(--color-cromo);
+        color: var(--color-negro);
+    }
+
+    /* Los botones de Tailwind 4 usan el cursor por defecto; aquí todo botón es clicable. */
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    /* Foco visible en cualquier control navegado con teclado. */
+    :focus-visible {
+        outline: 2px solid var(--color-cromo);
+        outline-offset: 2px;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+}

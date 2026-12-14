@@ -1,0 +1,47 @@
+/* Superficies: placas de grafito con borde de acero y un filo de luz arriba. */
+
+@layer components {
+    .tarjeta,
+    .tarjeta-compacta,
+    .tarjeta-formulario,
+    .tarjeta-tabla {
+        @apply rounded-lg border border-linea-suave bg-panel shadow-[inset_0_1px_0_rgb(255_255_255/0.04),0_10px_30px_-12px_rgb(0_0_0/0.7)];
+    }
+
+    .tarjeta {
+        @apply p-6;
+    }
+
+    .tarjeta-compacta {
+        @apply p-5;
+    }
+
+    /* Panel centrado de los formularios de alta y edición. */
+    .tarjeta-formulario {
+        @apply mx-auto max-w-2xl p-6 sm:p-8;
+    }
+
+    /* Tarjeta que envuelve una tabla: la tabla llega al borde. */
+    .tarjeta-tabla {
+        @apply overflow-hidden;
+    }
+
+    /* Titular de pantalla en la tipografía del logo. */
+    .titulo-pagina {
+        @apply font-display text-3xl tracking-wide text-tiza uppercase;
+    }
+
+    .titulo-seccion {
+        @apply text-base font-bold text-tiza;
+    }
+
+    /* Marco 16:9 de las imágenes de planes y promociones. */
+    .portada {
+        @apply aspect-video w-full overflow-hidden bg-panel-2;
+    }
+
+    /* Placa de cifra (indicadores del panel). */
+    .cifra {
+        @apply font-display text-4xl leading-none tracking-wide text-tiza;
+    }
+}
